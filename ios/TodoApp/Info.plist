@@ -33,6 +33,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>TodoApp needs camera access so you can attach a photo to a task.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TodoApp needs photo library access so you can attach a picture to a task.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>RCTNewArchEnabled</key>
