@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme } from '../theme';
+import { glass } from '../glass';
 import { Weather } from '../weather';
 import { getWeatherTheme } from '../weatherTheme';
 import { fullLabel, relativeLabel, todayKey } from '../date';
@@ -32,6 +33,7 @@ export default function DayHeader({
   const allDone = total > 0 && done === total;
   const isToday = selectedDate === todayKey();
   const wt = weather ? getWeatherTheme(weather.condition, weather.isDay) : null;
+  const g = glass(isDark);
 
   return (
     <View style={styles.wrap}>
@@ -54,7 +56,10 @@ export default function DayHeader({
         <View style={styles.actions}>
           {!isToday && (
             <TouchableOpacity
-              style={[styles.todayChip, { backgroundColor: theme.primarySoft }]}
+              style={[
+                styles.todayChip,
+                { backgroundColor: g.panel, borderColor: g.edge },
+              ]}
               onPress={onToday}>
               <Text style={[styles.todayChipText, { color: theme.primary }]}>
                 Today
@@ -62,12 +67,18 @@ export default function DayHeader({
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: theme.primarySoft }]}
+            style={[
+              styles.iconBtn,
+              { backgroundColor: g.panel, borderColor: g.edge },
+            ]}
             onPress={onToggleDayNight}>
             <Text style={styles.icon}>{isDark ? '☀️' : '🌙'}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: theme.primarySoft }]}
+            style={[
+              styles.iconBtn,
+              { backgroundColor: g.panel, borderColor: g.edge },
+            ]}
             onPress={onOpenCalendar}>
             <Text style={styles.icon}>📅</Text>
           </TouchableOpacity>
@@ -75,7 +86,7 @@ export default function DayHeader({
       </View>
 
       <View style={styles.progressRow}>
-        <View style={[styles.track, { backgroundColor: theme.track }]}>
+        <View style={[styles.track, { backgroundColor: g.panel }]}>
           <View
             style={[
               styles.fill,
@@ -133,6 +144,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 38,
     borderRadius: 19,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -144,6 +156,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

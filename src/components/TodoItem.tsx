@@ -9,11 +9,13 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '../theme';
+import { glass } from '../glass';
 import { Todo } from '../types';
 
 type Props = {
   todo: Todo;
   theme: Theme;
+  isDark: boolean;
   onOpenActions: () => void;
   onSetDone: (id: string, done: boolean) => void;
   /** Whether to show the drag handle (disabled while filtering). */
@@ -30,6 +32,7 @@ const THRESHOLD = 68;
 export default function TodoItem({
   todo,
   theme,
+  isDark,
   onOpenActions,
   onSetDone,
   draggable,
@@ -86,20 +89,42 @@ export default function TodoItem({
     }),
   ).current;
 
+  // Transparent at rest so the video shows through the glass card; the
+  // Done/Not-done colors fade in only as the row is swiped.
   const bgColor = translateX.interpolate({
     inputRange: [-THRESHOLD, 0, THRESHOLD],
-    outputRange: [theme.track, theme.card, theme.accent],
+    outputRange: [theme.track, 'transparent', theme.accent],
     extrapolate: 'clamp',
   });
+  const doneOpacity = translateX.interpolate({
+    inputRange: [0, THRESHOLD],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+  const notDoneOpacity = translateX.interpolate({
+    inputRange: [-THRESHOLD, 0],
+    outputRange: [1, 0],
+    extrapolate: 'clamp',
+  });
+
+  // Frosted-glass card fill + edge (matches the rest of the app).
+  const g = glass(isDark);
 
   return (
     <View style={styles.wrapper}>
       <Animated.View style={[styles.bg, { backgroundColor: bgColor }]}>
-        <Text style={[styles.bgLabel, styles.bgLeft]}>✓ Done</Text>
-        <Text
-          style={[styles.bgLabel, styles.bgRight, { color: theme.textMuted }]}>
+        <Animated.Text
+          style={[styles.bgLabel, styles.bgLeft, { opacity: doneOpacity }]}>
+          ✓ Done
+        </Animated.Text>
+        <Animated.Text
+          style={[
+            styles.bgLabel,
+            styles.bgRight,
+            { color: theme.textMuted, opacity: notDoneOpacity },
+          ]}>
           Not done ↩
-        </Text>
+        </Animated.Text>
       </Animated.View>
 
       <Animated.View
@@ -108,7 +133,7 @@ export default function TodoItem({
         <View
           style={[
             styles.card,
-            { backgroundColor: theme.card, borderColor: theme.cardBorder },
+            { backgroundColor: g.panel, borderColor: g.edge },
             isActive && [styles.active, { borderColor: theme.primary }],
           ]}>
           <TouchableOpacity

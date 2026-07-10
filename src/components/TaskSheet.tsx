@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '../theme';
+import { glass } from '../glass';
 import { Todo } from '../types';
 import { pickPhoto } from '../photo';
 import { shortLabel } from '../date';
@@ -23,6 +24,7 @@ type TimeValue = { minutes: number; label: string };
 type Props = {
   visible: boolean;
   theme: Theme;
+  isDark: boolean;
   /** e.g. "Today", "Tomorrow", "Thursday" — shown in the add title/hint. */
   dayLabel: string;
   /** When set, the sheet edits this task instead of adding a new one. */
@@ -49,6 +51,7 @@ type Props = {
 export default function TaskSheet({
   visible,
   theme,
+  isDark,
   dayLabel,
   editing,
   onAdd,
@@ -115,6 +118,8 @@ export default function TaskSheet({
     ? `Add to ${dates.length} days`
     : 'Add task';
 
+  const g = glass(isDark);
+
   return (
     <Modal
       visible={visible}
@@ -125,14 +130,15 @@ export default function TaskSheet({
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable
-          style={[styles.backdrop, { backgroundColor: theme.overlay }]}
+          style={[styles.backdrop, { backgroundColor: g.scrim }]}
           onPress={onClose}
         />
         <View
           style={[
             styles.sheet,
-            { backgroundColor: theme.card, borderColor: theme.cardBorder },
+            { backgroundColor: g.sheet, borderColor: g.edge },
           ]}>
+          <View style={[styles.sheen, { backgroundColor: g.sheen }]} />
           <View style={[styles.grabber, { backgroundColor: theme.track }]} />
 
           <Text style={[styles.title, { color: theme.text }]}>
@@ -353,6 +359,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 28,
+    overflow: 'hidden',
+  },
+  sheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 90,
   },
   grabber: {
     alignSelf: 'center',

@@ -8,11 +8,13 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '../theme';
+import { glass } from '../glass';
 import { Todo } from '../types';
 
 type Props = {
   visible: boolean;
   theme: Theme;
+  isDark: boolean;
   todo: Todo | null;
   onEdit: (todo: Todo) => void;
   onMarkDone: (todo: Todo) => void;
@@ -24,6 +26,7 @@ type Props = {
 export default function TaskActionsSheet({
   visible,
   theme,
+  isDark,
   todo,
   onEdit,
   onMarkDone,
@@ -31,6 +34,7 @@ export default function TaskActionsSheet({
   onDelete,
   onClose,
 }: Props) {
+  const g = glass(isDark);
   return (
     <Modal
       visible={visible}
@@ -38,14 +42,15 @@ export default function TaskActionsSheet({
       animationType="slide"
       onRequestClose={onClose}>
       <Pressable
-        style={[styles.backdrop, { backgroundColor: theme.overlay }]}
+        style={[styles.backdrop, { backgroundColor: g.scrim }]}
         onPress={onClose}>
         <Pressable
           style={[
             styles.sheet,
-            { backgroundColor: theme.card, borderColor: theme.cardBorder },
+            { backgroundColor: g.sheet, borderColor: g.edge },
           ]}
           onPress={() => {}}>
+          <View style={[styles.sheen, { backgroundColor: g.sheen }]} />
           <View style={[styles.grabber, { backgroundColor: theme.track }]} />
 
           {todo && (
@@ -127,6 +132,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 28,
+    overflow: 'hidden',
+  },
+  sheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 90,
   },
   grabber: {
     alignSelf: 'center',

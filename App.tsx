@@ -22,6 +22,7 @@ import {
 import TaskSheet from './src/components/TaskSheet';
 import TaskActionsSheet from './src/components/TaskActionsSheet';
 import CalendarModal from './src/components/CalendarModal';
+import CloudsBackground from './src/components/CloudsBackground';
 import DayHeader from './src/components/DayHeader';
 import FilterTabs from './src/components/FilterTabs';
 import GradientBackground from './src/components/GradientBackground';
@@ -36,6 +37,15 @@ import { getWeatherTheme } from './src/weatherTheme';
 import { relativeLabel, todayKey } from './src/date';
 import { darkTheme, lightTheme } from './src/theme';
 import { Todo } from './src/types';
+
+/** #RRGGBB → rgba() with the given alpha, for translucent "glass" fills. */
+function withAlpha(hex: string, a: number): string {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
 
 function App() {
   return (
@@ -115,6 +125,7 @@ function AppContent() {
       <TodoItem
         todo={item}
         theme={theme}
+        isDark={isDark}
         onOpenActions={() => setActionsFor(item)}
         onSetDone={setDone}
         draggable={canReorder}
@@ -128,6 +139,10 @@ function AppContent() {
   return (
     <View style={styles.root}>
       <GradientBackground colors={wt.gradient} />
+      <CloudsBackground
+        tint={wt.gradient[0]}
+        paused={calendarOpen || sheetOpen || editing !== null || actionsFor !== null}
+      />
       {isDark && <NightSky />}
       <View style={[styles.container, { paddingTop: insets.top }]}>
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
@@ -159,6 +174,7 @@ function AppContent() {
               selectedDate={selectedDate}
               dateStats={dateStats}
               theme={theme}
+              isDark={isDark}
               onSelect={setSelectedDate}
             />
             <View style={styles.tabsRow}>
@@ -166,6 +182,7 @@ function AppContent() {
                 value={filter}
                 counts={counts}
                 theme={theme}
+                isDark={isDark}
                 onChange={setFilter}
               />
             </View>
@@ -192,7 +209,13 @@ function AppContent() {
       <TouchableOpacity
         style={[
           styles.fab,
-          { backgroundColor: theme.primary, bottom: insets.bottom + 24 },
+          {
+            backgroundColor: withAlpha('#a8a8a844', 0.2),
+            borderColor: isDark
+              ? 'rgba(255,255,255,0.28)'
+              : 'rgba(255,255,255,0.65)',
+            bottom: insets.bottom + 24,
+          },
         ]}
         activeOpacity={0.85}
         onPress={() => setSheetOpen(true)}>
@@ -202,6 +225,7 @@ function AppContent() {
       <TaskSheet
         visible={sheetOpen || editing !== null}
         theme={theme}
+        isDark={isDark}
         dayLabel={dayName}
         editing={editing}
         onAdd={addTodo}
@@ -213,6 +237,7 @@ function AppContent() {
       <TaskActionsSheet
         visible={actionsFor !== null}
         theme={theme}
+        isDark={isDark}
         todo={actionsFor}
         onEdit={t => {
           setActionsFor(null);
@@ -238,6 +263,7 @@ function AppContent() {
         selectedDate={selectedDate}
         dateStats={dateStats}
         theme={theme}
+        isDark={isDark}
         onSelect={day => {
           setSelectedDate(day);
           setCalendarOpen(false);
@@ -293,6 +319,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',

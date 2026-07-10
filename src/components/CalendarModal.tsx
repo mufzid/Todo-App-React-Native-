@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Theme } from '../theme';
+import { glass } from '../glass';
 import { DateStats } from '../hooks/useTodos';
 import {
   dayNumber,
@@ -23,6 +24,7 @@ type Props = {
   selectedDate: string;
   dateStats: DateStats;
   theme: Theme;
+  isDark: boolean;
   onSelect: (key: string) => void;
   onClose: () => void;
 };
@@ -34,6 +36,7 @@ export default function CalendarModal({
   selectedDate,
   dateStats,
   theme,
+  isDark,
   onSelect,
   onClose,
 }: Props) {
@@ -58,6 +61,9 @@ export default function CalendarModal({
   const weeks = monthMatrix(year, month);
   const today = todayKey();
 
+  // Frosted-glass sheet + a lighter backdrop so the video shows through.
+  const g = glass(isDark);
+
   return (
     <Modal
       visible={visible}
@@ -65,14 +71,12 @@ export default function CalendarModal({
       animationType="fade"
       onRequestClose={onClose}>
       <Pressable
-        style={[styles.backdrop, { backgroundColor: theme.overlay }]}
+        style={[styles.backdrop, { backgroundColor: g.scrim }]}
         onPress={onClose}>
         <Pressable
-          style={[
-            styles.sheet,
-            { backgroundColor: theme.card, borderColor: theme.cardBorder },
-          ]}
+          style={[styles.sheet, { backgroundColor: g.sheet, borderColor: g.edge }]}
           onPress={() => {}}>
+          <View style={[styles.sheen, { backgroundColor: g.sheen }]} />
           <View style={styles.header}>
             <TouchableOpacity
               style={styles.navBtn}
@@ -189,8 +193,16 @@ const styles = StyleSheet.create({
   },
   sheet: {
     borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     padding: 18,
+    overflow: 'hidden',
+  },
+  sheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '38%',
   },
   header: {
     flexDirection: 'row',

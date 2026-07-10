@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Theme } from '../theme';
+import { glass } from '../glass';
 import { DateStats } from '../hooks/useTodos';
 import { addDaysKey, dayNumber, todayKey, weekdayShort } from '../date';
 
@@ -12,6 +13,7 @@ type Props = {
   selectedDate: string;
   dateStats: DateStats;
   theme: Theme;
+  isDark: boolean;
   onSelect: (key: string) => void;
 };
 
@@ -19,10 +21,12 @@ export default function WeekStrip({
   selectedDate,
   dateStats,
   theme,
+  isDark,
   onSelect,
 }: Props) {
   const listRef = useRef<FlatList<string>>(null);
   const today = todayKey();
+  const g = glass(isDark);
 
   // A long continuous range of days centered on today.
   const days = useMemo(() => {
@@ -63,28 +67,21 @@ export default function WeekStrip({
         <Text
           style={[
             styles.weekday,
-            { color: isSelected ? theme.primary : theme.textMuted },
+            { color: isSelected ? theme.text : theme.textMuted },
           ]}>
           {weekdayShort(day)}
         </Text>
         <View
           style={[
             styles.dayBubble,
-            isSelected && { backgroundColor: theme.primary },
-            !isSelected &&
-              isToday && { borderColor: theme.primary, borderWidth: 1.5 },
+            isSelected && {
+              backgroundColor: g.chip,
+              borderColor: g.edge,
+              borderWidth: StyleSheet.hairlineWidth,
+            },
+            !isSelected && isToday && { borderColor: g.edge, borderWidth: 1.5 },
           ]}>
-          <Text
-            style={[
-              styles.dayNum,
-              {
-                color: isSelected
-                  ? '#FFFFFF'
-                  : isToday
-                  ? theme.primary
-                  : theme.text,
-              },
-            ]}>
+          <Text style={[styles.dayNum, { color: theme.text }]}>
             {dayNumber(day)}
           </Text>
         </View>
@@ -92,11 +89,7 @@ export default function WeekStrip({
           style={[
             styles.dot,
             hasTasks && {
-              backgroundColor: isSelected
-                ? theme.primary
-                : allDone
-                ? theme.accent
-                : theme.primary,
+              backgroundColor: allDone ? theme.accent : theme.textMuted,
             },
           ]}
         />
