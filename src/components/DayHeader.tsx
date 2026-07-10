@@ -92,7 +92,7 @@ export default function DayHeader({
               styles.fill,
               {
                 width: `${Math.round(ratio * 100)}%`,
-                backgroundColor: allDone ? theme.accent : theme.primary,
+                backgroundColor: allDone ? theme.accent : "#FFFFFF",
               },
             ]}
           />

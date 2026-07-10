@@ -53,7 +53,8 @@ export default function WeekStrip({
       });
     });
     return () => cancelAnimationFrame(id);
-  }, [selectedIndex]);
+  },
+   [selectedIndex]);
 
   const renderItem = ({ item: day }: { item: string }) => {
     const isSelected = day === selectedDate;
